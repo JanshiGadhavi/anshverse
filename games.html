@@ -2,319 +2,555 @@
 <!DOCTYPE html>
 <html lang="en">
 <head>
-<meta charset="UTF-8">
-<meta name="viewport" content="width=device-width, initial-scale=1.0">
-<title>Levels of Us | ANSHVERSE</title>
-<link rel="stylesheet" href="css/style.css">
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Levels of Us | ANSHVERSE</title>
 
-<style>
-.game-hero {
-  background: #541525;
-  color: #F7F1E8;
-  padding: 75px 20px;
-  text-align: center;
-}
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link href="https://fonts.googleapis.com/css2?family=DM+Sans:wght@400;500;600;700;800&family=Playfair+Display:wght@600;700;800&display=swap" rel="stylesheet">
 
-.game-hero h1 {
-  font-size: clamp(48px, 9vw, 90px);
-  line-height: 1;
-  margin: 20px 0;
-}
+  <link rel="stylesheet" href="css/style.css">
 
-.game-hero p {
-  color: #E5D8CB;
-  max-width: 550px;
-  margin: auto;
-  line-height: 1.8;
-}
+  <style>
+    * {
+      box-sizing: border-box;
+    }
 
-.campaign-progress {
-  background: #fff;
-  border: 1px solid #eaded4;
-  border-radius: 12px;
-  padding: 20px;
-  margin: 25px 0;
-}
+    body {
+      background: #f7f1e8;
+      color: #252020;
+      font-family: 'DM Sans', sans-serif;
+    }
 
-.progress-track {
-  background: #eaded4;
-  height: 9px;
-  border-radius: 20px;
-  overflow: hidden;
-  margin-top: 12px;
-}
+    .game-page {
+      width: min(1100px, 92%);
+      margin: auto;
+      padding: 65px 0;
+    }
 
-.progress-fill {
-  height: 100%;
-  width: 0%;
-  background: #A71930;
-  transition: width .4s;
-}
+    .game-hero {
+      text-align: center;
+      padding: 45px 15px 55px;
+    }
 
-.worlds {
-  display: grid;
-  grid-template-columns: repeat(2, 1fr);
-  gap: 16px;
-  margin-top: 25px;
-}
+    .eyebrow {
+      color: #a71930;
+      font-size: 11px;
+      font-weight: 800;
+      letter-spacing: 3px;
+    }
 
-.world {
-  background: white;
-  border: 1px solid #eaded4;
-  padding: 22px;
-  border-radius: 12px;
-  cursor: pointer;
-  transition: .25s;
-  position: relative;
-}
+    .game-hero h1 {
+      font-family: 'Playfair Display', serif;
+      font-size: clamp(40px, 7vw, 72px);
+      color: #541525;
+      margin: 15px 0;
+    }
 
-.world:hover:not(.locked) {
-  transform: translateY(-5px);
-  border-color: #A71930;
-  box-shadow: 0 8px 25px #54152515;
-}
+    .game-hero p {
+      color: #776b69;
+      max-width: 550px;
+      margin: auto;
+      line-height: 1.8;
+    }
 
-.world-number {
-  color: #A71930;
-  letter-spacing: 3px;
-  font-size: 11px;
-  font-weight: bold;
-}
+    .campaign-progress {
+      max-width: 520px;
+      margin: 30px auto 0;
+      text-align: left;
+    }
 
-.world h3 {
-  color: #541525;
-  font-size: 23px;
-  margin: 12px 0;
-}
+    .progress-top {
+      display: flex;
+      justify-content: space-between;
+      font-size: 11px;
+      font-weight: 800;
+      letter-spacing: 1px;
+      margin-bottom: 10px;
+    }
 
-.world p {
-  color: #88777A;
-  font-size: 13px;
-  line-height: 1.7;
-}
+    .progress-track {
+      width: 100%;
+      height: 9px;
+      background: #e5d8cb;
+      border-radius: 20px;
+      overflow: hidden;
+    }
 
-.world.locked {
-  opacity: .5;
-  cursor: not-allowed;
-}
+    #progressFill {
+      width: 0%;
+      height: 100%;
+      background: #a71930;
+      border-radius: 20px;
+      transition: width 0.4s ease;
+    }
 
-.world.completed {
-  border: 2px solid #A71930;
-}
+    .world-heading {
+      font-family: 'Playfair Display', serif;
+      color: #541525;
+      font-size: 30px;
+      margin: 45px 0 20px;
+    }
 
-.world-status {
-  font-size: 11px;
-  color: #A71930;
-  font-weight: bold;
-  margin-top: 12px;
-  letter-spacing: 1px;
-}
+    .world-grid {
+      display: grid;
+      grid-template-columns: repeat(3, 1fr);
+      gap: 17px;
+    }
 
-.game-frame {
-  display: none;
-  margin-top: 35px;
-  background: #541525;
-  padding: 15px;
-  border-radius: 15px;
-}
+    .world-card {
+      background: #fffdf9;
+      border: 1px solid #e5d8cb;
+      border-radius: 18px;
+      padding: 22px;
+      min-height: 190px;
+      transition: 0.25s ease;
+      position: relative;
+    }
 
-.game-frame.active {
-  display: block;
-}
+    .world-card:hover:not(.locked) {
+      transform: translateY(-5px);
+      border-color: #a71930;
+    }
 
-.game-top {
-  display: flex;
-  justify-content: space-between;
-  color: white;
-  padding: 10px;
-  font-size: 13px;
-  gap: 8px;
-}
+    .world-card.locked {
+      opacity: 0.48;
+    }
 
-canvas {
-  width: 100%;
-  display: block;
-  background: #F7F1E8;
-  border-radius: 8px;
-  image-rendering: pixelated;
-  touch-action: none;
-}
+    .world-card.completed {
+      border-color: #a71930;
+      background: #fff7f5;
+    }
 
-.controls {
-  display: flex;
-  justify-content: space-between;
-  margin-top: 12px;
-  gap: 10px;
-}
+    .world-number {
+      color: #a71930;
+      font-size: 11px;
+      font-weight: 800;
+      letter-spacing: 2px;
+    }
 
-.controls button {
-  flex: 1;
-  border: 0;
-  border-radius: 8px;
-  padding: 16px;
-  background: #D94A58;
-  color: white;
-  font-size: 20px;
-  font-weight: bold;
-  touch-action: none;
-}
+    .world-card h3 {
+      font-family: 'Playfair Display', serif;
+      color: #541525;
+      font-size: 20px;
+      margin: 14px 0 8px;
+    }
 
-.game-info {
-  color: white;
-  text-align: center;
-  padding: 12px;
-  font-size: 12px;
-  line-height: 1.6;
-}
+    .world-card p {
+      font-size: 12px;
+      color: #827674;
+      line-height: 1.6;
+      min-height: 38px;
+    }
 
-.game-actions {
-  text-align: center;
-  padding: 15px;
-}
+    .world-status {
+      margin-top: 18px;
+      font-size: 10px;
+      font-weight: 800;
+      letter-spacing: 1px;
+      color: #a71930;
+    }
 
-.game-actions button {
-  margin: 5px;
-}
+    .game-section {
+      margin-top: 65px;
+      scroll-margin-top: 35px;
+    }
 
-@media(max-width:600px) {
-  .worlds {
-    grid-template-columns: 1fr;
-  }
+    .game-section h2 {
+      text-align: center;
+      font-family: 'Playfair Display', serif;
+      color: #541525;
+      font-size: 35px;
+    }
 
-  .game-top {
-    font-size: 10px;
-  }
-}
-</style>
+    .game-section > p {
+      text-align: center;
+      color: #827674;
+      font-size: 13px;
+      margin-bottom: 25px;
+    }
+
+    .game-frame {
+      background: #241722;
+      border: 5px solid #541525;
+      border-radius: 20px;
+      overflow: hidden;
+      box-shadow: 0 18px 45px rgba(60, 20, 35, 0.16);
+    }
+
+    .game-topbar {
+      background: #541525;
+      color: #fff;
+      padding: 15px 20px;
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 10px;
+      flex-wrap: wrap;
+    }
+
+    .game-topbar strong {
+      font-size: 12px;
+      letter-spacing: 1.5px;
+    }
+
+    .game-stats {
+      display: flex;
+      gap: 18px;
+      font-size: 12px;
+      font-weight: 700;
+    }
+
+    #gameCanvas {
+      display: block;
+      width: 100%;
+      height: auto;
+      background: #2b1c30;
+      touch-action: none;
+    }
+
+    .game-message {
+      background: #311d2b;
+      color: #ffb5c4;
+      text-align: center;
+      padding: 17px 12px;
+      min-height: 58px;
+      font-size: 13px;
+      line-height: 1.6;
+    }
+
+    .game-message button {
+      background: #a71930;
+      color: white;
+      border: none;
+      border-radius: 8px;
+      padding: 10px 18px;
+      font-weight: 800;
+      margin: 10px 5px 0;
+      cursor: pointer;
+    }
+
+    .game-actions {
+      display: flex;
+      justify-content: center;
+      gap: 10px;
+      padding: 15px;
+      background: #311d2b;
+      flex-wrap: wrap;
+    }
+
+    .game-action {
+      border: 1px solid #a86b7a;
+      background: transparent;
+      color: white;
+      padding: 10px 17px;
+      border-radius: 8px;
+      cursor: pointer;
+      font-family: inherit;
+      font-size: 11px;
+      font-weight: 800;
+      letter-spacing: 1px;
+    }
+
+    .game-action.primary {
+      background: #a71930;
+      border-color: #a71930;
+    }
+
+    .controls-title {
+      color: #ffb5c4;
+      text-align: center;
+      font-size: 10px;
+      font-weight: 800;
+      letter-spacing: 2px;
+      padding-top: 20px;
+    }
+
+    .touch-controls {
+      display: flex;
+      justify-content: center;
+      align-items: center;
+      gap: 15px;
+      padding: 15px 15px 22px;
+      background: #311d2b;
+    }
+
+    .touch-btn {
+      width: 65px;
+      height: 55px;
+      border: 1px solid #a86b7a;
+      background: #541525;
+      color: white;
+      border-radius: 12px;
+      font-size: 23px;
+      font-weight: 800;
+      cursor: pointer;
+      touch-action: none;
+      user-select: none;
+      -webkit-user-select: none;
+    }
+
+    .touch-btn.jump {
+      width: 85px;
+      background: #a71930;
+      font-size: 13px;
+    }
+
+    .touch-btn:active {
+      background: #d94a58;
+      transform: scale(0.95);
+    }
+
+    .instructions {
+      background: #fffdf9;
+      border: 1px solid #e5d8cb;
+      border-radius: 16px;
+      padding: 25px;
+      margin-top: 22px;
+    }
+
+    .instructions h3 {
+      font-family: 'Playfair Display', serif;
+      color: #541525;
+      margin-top: 0;
+    }
+
+    .instruction-grid {
+      display: grid;
+      grid-template-columns: repeat(3, 1fr);
+      gap: 12px;
+    }
+
+    .instruction-item {
+      background: #f7f1e8;
+      padding: 14px;
+      border-radius: 10px;
+      font-size: 12px;
+      line-height: 1.6;
+    }
+
+    .instruction-item strong {
+      display: block;
+      color: #a71930;
+      margin-bottom: 5px;
+    }
+
+    .ending-note {
+      text-align: center;
+      margin-top: 55px;
+      color: #a71930;
+      font-family: 'Playfair Display', serif;
+      font-size: 20px;
+      font-style: italic;
+    }
+
+    @media (max-width: 750px) {
+      .world-grid {
+        grid-template-columns: repeat(2, 1fr);
+      }
+
+      .instruction-grid {
+        grid-template-columns: 1fr;
+      }
+
+      .game-page {
+        padding-top: 35px;
+      }
+    }
+
+    @media (max-width: 480px) {
+      .world-grid {
+        grid-template-columns: 1fr;
+      }
+
+      .world-card {
+        min-height: auto;
+      }
+
+      .game-topbar {
+        justify-content: center;
+      }
+
+      .game-stats {
+        width: 100%;
+        justify-content: center;
+      }
+
+      .game-section h2 {
+        font-size: 28px;
+      }
+    }
+  </style>
 </head>
 
 <body>
 
-<div id="navbar"></div>
+  <div id="navbar"></div>
 
-<section class="game-hero">
-  <div class="eyebrow" style="color:#F09BA6">
-    A STORY THAT'S WORTH THE JOURNEY
-  </div>
+  <main class="game-page">
 
-  <h1>LEVELS<br>OF US.</h1>
+    <section class="game-hero">
+      <div class="eyebrow">AN ANSHVERSE ORIGINAL · PLAYER ONE: ANSH</div>
 
-  <p>
-    Two players in one story. One distance to cross.
-    Every obstacle represents something we overcome.
-    The final destination? Each other.
-  </p>
+      <h1>Levels of Us.</h1>
 
-  <br>
+      <p>
+        Six worlds. Countless obstacles. One destination.
+        Every level is a little reminder that no distance
+        is bigger than the journey back to each other.
+      </p>
 
-  <button class="btn" onclick="startWorld(1)">
-    CONTINUE OUR STORY →
-  </button>
-</section>
+      <div class="campaign-progress">
+        <div class="progress-top">
+          <span>YOUR JOURNEY</span>
+          <span id="progressText">0 / 6 WORLDS COMPLETED</span>
+        </div>
 
-<main class="container section">
+        <div class="progress-track">
+          <div id="progressFill"></div>
+        </div>
+      </div>
+    </section>
 
-  <h2 class="section-title">Six worlds. One destination.</h2>
+    <section>
+      <h2 class="world-heading">Choose your world.</h2>
 
-  <p style="color:var(--muted)">
-    Every world gets harder. Every checkpoint brings you closer.
-  </p>
+      <div class="world-grid">
 
-  <div class="campaign-progress">
-    <div style="display:flex;justify-content:space-between;gap:10px">
-      <strong>OUR JOURNEY</strong>
-      <span id="progressText">0 / 6 worlds completed</span>
+        <article class="world-card" id="worldCard1">
+          <span class="world-number">WORLD 01</span>
+          <h3>The Distance</h3>
+          <p>Cross floating islands and collect hearts along the way.</p>
+          <div class="world-status" id="worldStatus1">PLAY WORLD →</div>
+        </article>
+
+        <article class="world-card locked" id="worldCard2">
+          <span class="world-number">WORLD 02</span>
+          <h3>Bad Network</h3>
+          <p>Survive the glitches. Not even bad Wi-Fi can stop you.</p>
+          <div class="world-status" id="worldStatus2">LOCKED 🔒</div>
+        </article>
+
+        <article class="world-card locked" id="worldCard3">
+          <span class="world-number">WORLD 03</span>
+          <h3>The Waiting Game</h3>
+          <p>Moving platforms and a countdown stand between you and the portal.</p>
+          <div class="world-status" id="worldStatus3">LOCKED 🔒</div>
+        </article>
+
+        <article class="world-card locked" id="worldCard4">
+          <span class="world-number">WORLD 04</span>
+          <h3>Overthinking Valley</h3>
+          <p>Defeat the shadows and don't let your thoughts win.</p>
+          <div class="world-status" id="worldStatus4">LOCKED 🔒</div>
+        </article>
+
+        <article class="world-card locked" id="worldCard5">
+          <span class="world-number">WORLD 05</span>
+          <h3>The Countdown</h3>
+          <p>Watch out for trains. The reunion is getting closer.</p>
+          <div class="world-status" id="worldStatus5">LOCKED 🔒</div>
+        </article>
+
+        <article class="world-card locked" id="worldCard6">
+          <span class="world-number">WORLD 06</span>
+          <h3>The Way Home</h3>
+          <p>One final journey. One familiar face waiting at the end.</p>
+          <div class="world-status" id="worldStatus6">LOCKED 🔒</div>
+        </article>
+
+      </div>
+    </section>
+
+    <section class="game-section" id="gameFrame">
+
+      <h2>Ready, player one?</h2>
+      <p>Make it through every world. Find your way home.</p>
+
+      <div class="game-frame">
+
+        <div class="game-topbar">
+          <strong id="worldName">LEVELS OF US</strong>
+
+          <div class="game-stats">
+            <span>❤️ Lives: <span id="lives">3</span></span>
+            <span>♥ Hearts: <span id="coins">0</span></span>
+          </div>
+        </div>
+
+        <canvas
+          id="gameCanvas"
+          width="900"
+          height="430"
+        ></canvas>
+
+        <div class="game-message" id="gameMessage">
+          Choose a world to begin your journey.
+        </div>
+
+        <div class="game-actions">
+          <button class="game-action primary" onclick="startWorld(1)">
+            START WORLD 1
+          </button>
+
+          <button class="game-action" onclick="restartLevel()">
+            ↻ RESTART
+          </button>
+
+          <button class="game-action" onclick="exitGame()">
+            EXIT GAME
+          </button>
+        </div>
+
+        <div class="controls-title">MOBILE CONTROLS</div>
+
+        <div class="touch-controls">
+          <button class="touch-btn" id="leftBtn" aria-label="Move left">←</button>
+          <button class="touch-btn jump" id="jumpBtn">JUMP ↑</button>
+          <button class="touch-btn" id="rightBtn" aria-label="Move right">→</button>
+        </div>
+
+      </div>
+
+      <div class="instructions">
+        <h3>How to play.</h3>
+
+        <div class="instruction-grid">
+          <div class="instruction-item">
+            <strong>← → or A / D</strong>
+            Move Ansh left and right.
+          </div>
+
+          <div class="instruction-item">
+            <strong>SPACE / W / ↑</strong>
+            Jump over gaps and obstacles.
+          </div>
+
+          <div class="instruction-item">
+            <strong>COLLECT HEARTS</strong>
+            Grab floating hearts and reach the glowing portal.
+          </div>
+        </div>
+      </div>
+
+    </section>
+
+    <div class="ending-note">
+      The distance is temporary. The destination is worth it.
     </div>
 
-    <div class="progress-track">
-      <div class="progress-fill" id="progressFill"></div>
-    </div>
-  </div>
+  </main>
 
-  <div class="worlds">
+  <div id="footer"></div>
 
-    <div class="world" id="worldCard1" onclick="startWorld(1)">
-      <div class="world-number">WORLD 01</div>
-      <h3>🌉 The Distance</h3>
-      <p>Separated islands, disappearing platforms and impossible gaps.</p>
-      <div class="world-status" id="worldStatus1">AVAILABLE</div>
-    </div>
+  <script src="js/main.js"></script>
+  <script src="js/levels.js"></script>
 
-    <div class="world locked" id="worldCard2" onclick="startWorld(2)">
-      <div class="world-number">WORLD 02</div>
-      <h3>📡 Bad Network</h3>
-      <p>Signal glitches, falling Wi-Fi symbols and unstable platforms.</p>
-      <div class="world-status" id="worldStatus2">🔒 LOCKED</div>
-    </div>
-
-    <div class="world locked" id="worldCard3" onclick="startWorld(3)">
-      <div class="world-number">WORLD 03</div>
-      <h3>⏳ The Waiting Game</h3>
-      <p>Clock traps, timed platforms and countdown doors.</p>
-      <div class="world-status" id="worldStatus3">🔒 LOCKED</div>
-    </div>
-
-    <div class="world locked" id="worldCard4" onclick="startWorld(4)">
-      <div class="world-number">WORLD 04</div>
-      <h3>☁️ Overthinking Valley</h3>
-      <p>Shadow enemies, confusing paths and the Overthinker boss.</p>
-      <div class="world-status" id="worldStatus4">🔒 LOCKED</div>
-    </div>
-
-    <div class="world locked" id="worldCard5" onclick="startWorld(5)">
-      <div class="world-number">WORLD 05</div>
-      <h3>🚆 The Countdown</h3>
-      <p>Moving trains, closing gates and tickets to collect.</p>
-      <div class="world-status" id="worldStatus5">🔒 LOCKED</div>
-    </div>
-
-    <div class="world locked" id="worldCard6" onclick="startWorld(6)">
-      <div class="world-number">WORLD 06</div>
-      <h3>🏡 The Way Home</h3>
-      <p>The hardest journey. The most important destination.</p>
-      <div class="world-status" id="worldStatus6">🔒 LOCKED</div>
-    </div>
-
-  </div>
-
-  <section id="gameFrame" class="game-frame">
-
-    <div class="game-top">
-      <span id="worldName">WORLD 01: THE DISTANCE</span>
-      <span>❤️ <b id="lives">3</b></span>
-      <span>♥ <b id="coins">0</b></span>
-    </div>
-
-    <canvas id="gameCanvas" width="900" height="430"></canvas>
-
-    <div class="game-info" id="gameMessage">
-      Find the hearts. Cross the distance. Find your way home.
-    </div>
-
-    <div class="controls">
-      <button id="leftBtn">←</button>
-      <button id="jumpBtn">↑ JUMP</button>
-      <button id="rightBtn">→</button>
-    </div>
-
-    <div class="game-actions">
-      <button class="btn" onclick="restartLevel()">RESTART LEVEL</button>
-      <button class="btn btn-outline" onclick="exitGame()">EXIT GAME</button>
-    </div>
-
-  </section>
-
-</main>
-
-<div id="footer"></div>
-
-<script src="js/main.js"></script>
-<script src="js/levels.js"></script>
-
-<script>
-loadNavigation("games");
-loadFooter();
-</script>
+  <script>
+    loadNavigation("games");
+    loadFooter();
+  </script>
 
 </body>
 </html>
