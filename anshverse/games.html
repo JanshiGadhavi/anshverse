@@ -1,0 +1,320 @@
+
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Levels of Us | ANSHVERSE</title>
+<link rel="stylesheet" href="css/style.css">
+
+<style>
+.game-hero {
+  background: #541525;
+  color: #F7F1E8;
+  padding: 75px 20px;
+  text-align: center;
+}
+
+.game-hero h1 {
+  font-size: clamp(48px, 9vw, 90px);
+  line-height: 1;
+  margin: 20px 0;
+}
+
+.game-hero p {
+  color: #E5D8CB;
+  max-width: 550px;
+  margin: auto;
+  line-height: 1.8;
+}
+
+.campaign-progress {
+  background: #fff;
+  border: 1px solid #eaded4;
+  border-radius: 12px;
+  padding: 20px;
+  margin: 25px 0;
+}
+
+.progress-track {
+  background: #eaded4;
+  height: 9px;
+  border-radius: 20px;
+  overflow: hidden;
+  margin-top: 12px;
+}
+
+.progress-fill {
+  height: 100%;
+  width: 0%;
+  background: #A71930;
+  transition: width .4s;
+}
+
+.worlds {
+  display: grid;
+  grid-template-columns: repeat(2, 1fr);
+  gap: 16px;
+  margin-top: 25px;
+}
+
+.world {
+  background: white;
+  border: 1px solid #eaded4;
+  padding: 22px;
+  border-radius: 12px;
+  cursor: pointer;
+  transition: .25s;
+  position: relative;
+}
+
+.world:hover:not(.locked) {
+  transform: translateY(-5px);
+  border-color: #A71930;
+  box-shadow: 0 8px 25px #54152515;
+}
+
+.world-number {
+  color: #A71930;
+  letter-spacing: 3px;
+  font-size: 11px;
+  font-weight: bold;
+}
+
+.world h3 {
+  color: #541525;
+  font-size: 23px;
+  margin: 12px 0;
+}
+
+.world p {
+  color: #88777A;
+  font-size: 13px;
+  line-height: 1.7;
+}
+
+.world.locked {
+  opacity: .5;
+  cursor: not-allowed;
+}
+
+.world.completed {
+  border: 2px solid #A71930;
+}
+
+.world-status {
+  font-size: 11px;
+  color: #A71930;
+  font-weight: bold;
+  margin-top: 12px;
+  letter-spacing: 1px;
+}
+
+.game-frame {
+  display: none;
+  margin-top: 35px;
+  background: #541525;
+  padding: 15px;
+  border-radius: 15px;
+}
+
+.game-frame.active {
+  display: block;
+}
+
+.game-top {
+  display: flex;
+  justify-content: space-between;
+  color: white;
+  padding: 10px;
+  font-size: 13px;
+  gap: 8px;
+}
+
+canvas {
+  width: 100%;
+  display: block;
+  background: #F7F1E8;
+  border-radius: 8px;
+  image-rendering: pixelated;
+  touch-action: none;
+}
+
+.controls {
+  display: flex;
+  justify-content: space-between;
+  margin-top: 12px;
+  gap: 10px;
+}
+
+.controls button {
+  flex: 1;
+  border: 0;
+  border-radius: 8px;
+  padding: 16px;
+  background: #D94A58;
+  color: white;
+  font-size: 20px;
+  font-weight: bold;
+  touch-action: none;
+}
+
+.game-info {
+  color: white;
+  text-align: center;
+  padding: 12px;
+  font-size: 12px;
+  line-height: 1.6;
+}
+
+.game-actions {
+  text-align: center;
+  padding: 15px;
+}
+
+.game-actions button {
+  margin: 5px;
+}
+
+@media(max-width:600px) {
+  .worlds {
+    grid-template-columns: 1fr;
+  }
+
+  .game-top {
+    font-size: 10px;
+  }
+}
+</style>
+</head>
+
+<body>
+
+<div id="navbar"></div>
+
+<section class="game-hero">
+  <div class="eyebrow" style="color:#F09BA6">
+    A STORY THAT'S WORTH THE JOURNEY
+  </div>
+
+  <h1>LEVELS<br>OF US.</h1>
+
+  <p>
+    Two players in one story. One distance to cross.
+    Every obstacle represents something we overcome.
+    The final destination? Each other.
+  </p>
+
+  <br>
+
+  <button class="btn" onclick="startWorld(1)">
+    CONTINUE OUR STORY →
+  </button>
+</section>
+
+<main class="container section">
+
+  <h2 class="section-title">Six worlds. One destination.</h2>
+
+  <p style="color:var(--muted)">
+    Every world gets harder. Every checkpoint brings you closer.
+  </p>
+
+  <div class="campaign-progress">
+    <div style="display:flex;justify-content:space-between;gap:10px">
+      <strong>OUR JOURNEY</strong>
+      <span id="progressText">0 / 6 worlds completed</span>
+    </div>
+
+    <div class="progress-track">
+      <div class="progress-fill" id="progressFill"></div>
+    </div>
+  </div>
+
+  <div class="worlds">
+
+    <div class="world" id="worldCard1" onclick="startWorld(1)">
+      <div class="world-number">WORLD 01</div>
+      <h3>🌉 The Distance</h3>
+      <p>Separated islands, disappearing platforms and impossible gaps.</p>
+      <div class="world-status" id="worldStatus1">AVAILABLE</div>
+    </div>
+
+    <div class="world locked" id="worldCard2" onclick="startWorld(2)">
+      <div class="world-number">WORLD 02</div>
+      <h3>📡 Bad Network</h3>
+      <p>Signal glitches, falling Wi-Fi symbols and unstable platforms.</p>
+      <div class="world-status" id="worldStatus2">🔒 LOCKED</div>
+    </div>
+
+    <div class="world locked" id="worldCard3" onclick="startWorld(3)">
+      <div class="world-number">WORLD 03</div>
+      <h3>⏳ The Waiting Game</h3>
+      <p>Clock traps, timed platforms and countdown doors.</p>
+      <div class="world-status" id="worldStatus3">🔒 LOCKED</div>
+    </div>
+
+    <div class="world locked" id="worldCard4" onclick="startWorld(4)">
+      <div class="world-number">WORLD 04</div>
+      <h3>☁️ Overthinking Valley</h3>
+      <p>Shadow enemies, confusing paths and the Overthinker boss.</p>
+      <div class="world-status" id="worldStatus4">🔒 LOCKED</div>
+    </div>
+
+    <div class="world locked" id="worldCard5" onclick="startWorld(5)">
+      <div class="world-number">WORLD 05</div>
+      <h3>🚆 The Countdown</h3>
+      <p>Moving trains, closing gates and tickets to collect.</p>
+      <div class="world-status" id="worldStatus5">🔒 LOCKED</div>
+    </div>
+
+    <div class="world locked" id="worldCard6" onclick="startWorld(6)">
+      <div class="world-number">WORLD 06</div>
+      <h3>🏡 The Way Home</h3>
+      <p>The hardest journey. The most important destination.</p>
+      <div class="world-status" id="worldStatus6">🔒 LOCKED</div>
+    </div>
+
+  </div>
+
+  <section id="gameFrame" class="game-frame">
+
+    <div class="game-top">
+      <span id="worldName">WORLD 01: THE DISTANCE</span>
+      <span>❤️ <b id="lives">3</b></span>
+      <span>♥ <b id="coins">0</b></span>
+    </div>
+
+    <canvas id="gameCanvas" width="900" height="430"></canvas>
+
+    <div class="game-info" id="gameMessage">
+      Find the hearts. Cross the distance. Find your way home.
+    </div>
+
+    <div class="controls">
+      <button id="leftBtn">←</button>
+      <button id="jumpBtn">↑ JUMP</button>
+      <button id="rightBtn">→</button>
+    </div>
+
+    <div class="game-actions">
+      <button class="btn" onclick="restartLevel()">RESTART LEVEL</button>
+      <button class="btn btn-outline" onclick="exitGame()">EXIT GAME</button>
+    </div>
+
+  </section>
+
+</main>
+
+<div id="footer"></div>
+
+<script src="js/main.js"></script>
+<script src="js/levels.js"></script>
+
+<script>
+loadNavigation("games");
+loadFooter();
+</script>
+
+</body>
+</html>

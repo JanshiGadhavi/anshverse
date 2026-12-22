@@ -1,0 +1,305 @@
+
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Our Timeline | ANSHVERSE</title>
+<link rel="stylesheet" href="css/style.css">
+
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=DM+Sans:wght@400;500;600;700;800&family=Playfair+Display:ital,wght@0,500;0,600;0,700;1,500;1,600&display=swap" rel="stylesheet">
+
+<style>
+* { box-sizing: border-box; }
+
+body {
+  background: #f7f1e8;
+  color: #252020;
+  font-family: 'DM Sans', sans-serif;
+}
+
+.timeline-hero {
+  text-align: center;
+  padding: 85px 20px 65px;
+  background:
+    radial-gradient(circle at 15% 20%, #ead8d0 0, transparent 28%),
+    radial-gradient(circle at 85% 80%, #ead8d0 0, transparent 28%),
+    #f7f1e8;
+}
+
+.eyebrow {
+  color: #a71930;
+  font-size: 11px;
+  font-weight: 800;
+  letter-spacing: 4px;
+  text-transform: uppercase;
+}
+
+.timeline-hero h1 {
+  font-family: 'Playfair Display', serif;
+  font-size: clamp(42px, 8vw, 76px);
+  color: #541525;
+  margin: 18px 0 12px;
+  line-height: 1.08;
+}
+
+.timeline-hero h1 span { font-style: italic; }
+
+.timeline-hero p {
+  color: #766a65;
+  font-size: 14px;
+  line-height: 1.8;
+  max-width: 420px;
+  margin: auto;
+}
+
+.timeline-intro {
+  text-align: center;
+  margin: 0 auto 55px;
+  padding: 0 20px;
+}
+
+.timeline-intro .tiny {
+  font-size: 12px;
+  color: #a71930;
+  letter-spacing: 2px;
+  font-weight: 800;
+}
+
+.timeline-intro h2 {
+  font-family: 'Playfair Display', serif;
+  color: #541525;
+  font-size: 29px;
+  margin: 10px 0;
+}
+
+.timeline-intro p {
+  color: #8b7c75;
+  font-size: 13px;
+}
+
+.timeline-wrap {
+  max-width: 920px;
+  margin: 0 auto;
+  padding: 0 22px 100px;
+  position: relative;
+}
+
+.timeline-wrap::before {
+  content: "";
+  position: absolute;
+  top: 0;
+  bottom: 60px;
+  left: 50%;
+  width: 2px;
+  background: #d9b8b5;
+  transform: translateX(-50%);
+}
+
+.memory {
+  position: relative;
+  width: 50%;
+  padding: 0 48px 65px 0;
+}
+
+.memory:nth-child(even) {
+  margin-left: 50%;
+  padding: 0 0 65px 48px;
+}
+
+.memory-dot {
+  position: absolute;
+  right: -8px;
+  top: 25px;
+  width: 16px;
+  height: 16px;
+  border-radius: 50%;
+  background: #a71930;
+  border: 4px solid #f7f1e8;
+  box-shadow: 0 0 0 2px #a71930;
+  z-index: 2;
+}
+
+.memory:nth-child(even) .memory-dot {
+  right: auto;
+  left: -8px;
+}
+
+.memory-card {
+  background: #fffaf5;
+  border: 1px solid #eadbd2;
+  border-radius: 18px;
+  overflow: hidden;
+  box-shadow: 0 12px 35px rgba(84,21,37,.06);
+  transition: transform .25s ease, box-shadow .25s ease;
+}
+
+.memory-card:hover {
+  transform: translateY(-5px);
+  box-shadow: 0 18px 38px rgba(84,21,37,.11);
+}
+
+.memory-visual {
+  height: 155px;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  background: linear-gradient(135deg, #ead6d1, #f5e9df);
+  font-size: 48px;
+  position: relative;
+}
+
+.memory-visual small {
+  position: absolute;
+  bottom: 12px;
+  right: 14px;
+  font-size: 9px;
+  letter-spacing: 2px;
+  color: #8d5b5b;
+  font-weight: 800;
+}
+
+.memory-content { padding: 22px 23px 25px; }
+
+.memory-date {
+  color: #a71930;
+  font-size: 10px;
+  font-weight: 800;
+  letter-spacing: 2px;
+  text-transform: uppercase;
+}
+
+.memory-content h3 {
+  font-family: 'Playfair Display', serif;
+  color: #541525;
+  font-size: 24px;
+  margin: 10px 0;
+}
+
+.memory-content p {
+  color: #786c67;
+  font-size: 13px;
+  line-height: 1.8;
+  margin: 0;
+}
+
+.memory-tag {
+  display: inline-block;
+  margin-top: 17px;
+  padding: 7px 11px;
+  background: #f4e7e2;
+  color: #8e2639;
+  border-radius: 30px;
+  font-size: 10px;
+  font-weight: 700;
+}
+
+.timeline-ending {
+  text-align: center;
+  position: relative;
+  z-index: 1;
+  padding: 25px 15px 70px;
+}
+
+.ending-heart {
+  font-size: 32px;
+  color: #a71930;
+  margin-bottom: 15px;
+}
+
+.timeline-ending h2 {
+  font-family: 'Playfair Display', serif;
+  color: #541525;
+  font-size: clamp(32px, 6vw, 48px);
+  margin: 0 0 12px;
+}
+
+.timeline-ending p {
+  color: #8b7c75;
+  font-size: 13px;
+  line-height: 1.8;
+}
+
+.ending-label {
+  display: inline-block;
+  margin-top: 20px;
+  color: #a71930;
+  border: 1px solid #d9b8b5;
+  border-radius: 30px;
+  padding: 10px 18px;
+  font-size: 10px;
+  letter-spacing: 2px;
+  font-weight: 800;
+}
+
+@media(max-width: 650px) {
+  .timeline-wrap::before {
+    left: 13px;
+  }
+
+  .memory,
+  .memory:nth-child(even) {
+    width: 100%;
+    margin-left: 0;
+    padding: 0 0 38px 38px;
+  }
+
+  .memory-dot,
+  .memory:nth-child(even) .memory-dot {
+    left: 5px;
+    right: auto;
+    top: 22px;
+  }
+
+  .memory-visual { height: 135px; }
+  .memory-content h3 { font-size: 22px; }
+}
+</style>
+</head>
+
+<body>
+
+<div id="navbar"></div>
+
+<header class="timeline-hero">
+  <div class="eyebrow">ANSHVERSE PRESENTS</div>
+  <h1>Our little <span>timeline.</span></h1>
+  <p>
+    From a random exam hall to becoming each other's favourite notification.
+    Look how far we've come.
+  </p>
+</header>
+
+<section class="timeline-intro">
+  <div class="tiny">A COLLECTION OF US</div>
+  <h2>Every date has a story.</h2>
+  <p>And these are some of my favourite chapters.</p>
+</section>
+
+<main class="timeline-wrap" id="timelineContainer">
+  <!-- Memories are added through timeline.js -->
+</main>
+
+<section class="timeline-ending">
+  <div class="ending-heart">♥</div>
+  <h2>To be continued...</h2>
+  <p>
+    We haven't made all our memories yet.<br>
+    The best chapters are still waiting for us.
+  </p>
+  <div class="ending-label">OUR STORY IS STILL LOADING</div>
+</section>
+
+<div id="footer"></div>
+
+<script src="js/main.js"></script>
+<script src="js/timeline.js"></script>
+<script>
+  loadNavigation("timeline");
+  loadFooter();
+</script>
+
+</body>
+</html>
