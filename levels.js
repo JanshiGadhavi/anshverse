@@ -1,40 +1,46 @@
 
 /* ==========================================
    ANSHVERSE — LEVELS OF US
-   Complete six-world platform game
+   Six-world playable platform game
 ========================================== */
 
 const canvas = document.getElementById("gameCanvas");
-const ctx = canvas.getContext("2d");
+const ctx = canvas ? canvas.getContext("2d") : null;
+
+if (!canvas || !ctx) {
+  console.error("ANSHVERSE: Game canvas not found.");
+} else {
 
 const W = canvas.width;
 const H = canvas.height;
 
-let gameRunning = false;
-let animationId = null;
-let level = 1;
-let frame = 0;
-let worldTime = 0;
-let camera = 0;
+const WORLD_LENGTH = 2450;
+const GRAVITY = 0.62;
+const SPEED = 4.5;
+const JUMP = -12.5;
 
+const progressKey = "anshverseCompleted";
+
+let completedWorlds = Number(localStorage.getItem(progressKey)) || 0;
+completedWorlds = Math.max(0, Math.min(6, completedWorlds));
+
+let level = 0;
+let frame = 0;
+let camera = 0;
 let coins = 0;
 let lives = 3;
 let invulnerable = 0;
+let gameRunning = false;
 let completed = false;
-
+let animationId = null;
 let countdown = 30;
 let countdownActive = false;
-let gateOpen = false;
+let lastCountdownFrame = 0;
 
 let platforms = [];
 let hazards = [];
 let collectibles = [];
 let particles = [];
-
-const WORLD_LENGTH = 2450;
-const GRAVITY = 0.65;
-const SPEED = 4.2;
-const JUMP = -12.5;
 
 const keys = {
   left: false,
@@ -46,7 +52,6 @@ const worlds = [
   {
     name: "THE DISTANCE",
     subtitle: "Every mile brings us closer.",
-    color: "#9b5266",
     sky: "#2b1c30",
     ground: "#754154",
     accent: "#ffb5c4"
@@ -54,7 +59,6 @@ const worlds = [
   {
     name: "BAD NETWORK",
     subtitle: "Even bad signals cannot stop us.",
-    color: "#527b91",
     sky: "#142c3b",
     ground: "#31566b",
     accent: "#9be8f5"
@@ -62,7 +66,6 @@ const worlds = [
   {
     name: "THE WAITING GAME",
     subtitle: "Some things are worth waiting for.",
-    color: "#8b6b9e",
     sky: "#171b38",
     ground: "#51446f",
     accent: "#e5c6ff"
@@ -70,7 +73,6 @@ const worlds = [
   {
     name: "OVERTHINKING VALLEY",
     subtitle: "Not every thought deserves your attention.",
-    color: "#76628f",
     sky: "#252039",
     ground: "#55466d",
     accent: "#d7b8ff"
@@ -78,7 +80,6 @@ const worlds = [
   {
     name: "THE COUNTDOWN",
     subtitle: "The days are numbered.",
-    color: "#b46b52",
     sky: "#3b2630",
     ground: "#87503f",
     accent: "#ffd2a3"
@@ -86,7 +87,6 @@ const worlds = [
   {
     name: "THE WAY HOME",
     subtitle: "The best destination is each other.",
-    color: "#b53e54",
     sky: "#411a30",
     ground: "#96364c",
     accent: "#ffb5c4"
@@ -105,12 +105,8 @@ const player = {
   walk: 0
 };
 
-const progressKey = "anshverseCompleted";
-
-let completedWorlds = Number(localStorage.getItem(progressKey)) || 0;
-
 /* ==========================================
-   CAMPAIGN
+   CAMPAIGN AND WORLD UNLOCKING
 ========================================== */
 
 function updateCampaign() {
@@ -149,7 +145,15 @@ function updateCampaign() {
   }
 }
 
+/* ==========================================
+   START, RESTART AND EXIT
+========================================== */
+
 function startWorld(number) {
+  number = Number(number);
+
+  if (number < 1 || number > 6) return;
+
   if (number > completedWorlds + 1) {
     showMessage("Complete the previous world to unlock this one!");
     return;
@@ -158,27 +162,24 @@ function startWorld(number) {
   level = number;
   createLevel();
 
-  const gameFrame = document.getElementById("gameFrame");
-  if (gameFrame) {
-    gameFrame.scrollIntoView({ behavior: "smooth", block: "center" });
-  }
-
   gameRunning = true;
   completed = false;
 
-  const message = document.getElementById("gameMessage");
-  if (message) {
-    message.textContent = worlds[level - 1].subtitle;
-  }
-
   const name = document.getElementById("worldName");
-  if (name) {
-    name.textContent = worlds[level - 1].name;
+  if (name) name.textContent = worlds[level - 1].name;
+
+  showMessage(worlds[level - 1].subtitle);
+
+  const gameFrame = document.getElementById("gameFrame");
+  if (gameFrame) {
+    gameFrame.scrollIntoView({
+      behavior: "smooth",
+      block: "center"
+    });
   }
 
-  if (!animationId) {
-    gameLoop();
-  }
+  updateHUD();
+  draw();
 }
 
 function startGame(number) {
@@ -194,10 +195,14 @@ function exitGame() {
   gameRunning = false;
   completed = false;
 
-  const message = document.getElementById("gameMessage");
-  if (message) message.textContent = "Choose a world to begin your journey.";
+  keys.left = false;
+  keys.right = false;
+  keys.jump = false;
 
+  showMessage("Choose a world to begin your journey.");
   updateCampaign();
+
+  if (level) draw();
 }
 
 function showMessage(message) {
@@ -211,9 +216,7 @@ function showMessage(message) {
 
 function createLevel() {
   frame = 0;
-  worldTime = 0;
   camera = 0;
-
   coins = 0;
   lives = 3;
   invulnerable = 0;
@@ -221,13 +224,14 @@ function createLevel() {
 
   countdown = 30;
   countdownActive = false;
-  gateOpen = false;
+  lastCountdownFrame = 0;
 
   player.x = 60;
   player.y = 250;
   player.vx = 0;
   player.vy = 0;
   player.grounded = false;
+  player.facing = 1;
   player.walk = 0;
 
   particles = [];
@@ -236,89 +240,91 @@ function createLevel() {
 
   const layouts = {
     1: [
-      [0, 370, 370], [450, 330, 170],
-      [700, 285, 170], [960, 340, 180],
-      [1230, 290, 180], [1510, 340, 170],
-      [1770, 280, 180], [2040, 330, 420]
+      [0,370,370],[450,330,170],[700,285,170],
+      [960,340,180],[1230,290,180],[1510,340,170],
+      [1770,280,180],[2040,330,410]
     ],
-
     2: [
-      [0, 370, 330], [410, 320, 160],
-      [650, 280, 170], [900, 340, 170],
-      [1160, 290, 170], [1410, 330, 180],
-      [1680, 270, 170], [1930, 320, 530]
+      [0,370,350],[430,330,170],[690,285,170],
+      [950,340,180],[1220,290,170],[1480,330,180],
+      [1750,280,180],[2030,330,420]
     ],
-
     3: [
-      [0, 370, 340], [410, 320, 150],
-      [650, 275, 150], [900, 330, 150],
-      [1150, 280, 150], [1400, 330, 150],
-      [1650, 275, 150], [1900, 320, 560]
+      [0,370,350],[430,330,170],[690,285,170],
+      [950,340,180],[1220,290,170],[1480,330,180],
+      [1750,280,180],[2030,330,420]
     ],
-
     4: [
-      [0, 370, 330], [410, 320, 160],
-      [660, 270, 150], [900, 330, 160],
-      [1160, 280, 150], [1410, 320, 170],
-      [1680, 270, 170], [1940, 320, 520]
+      [0,370,350],[430,330,170],[690,285,170],
+      [950,340,180],[1220,290,170],[1480,330,180],
+      [1750,280,180],[2030,330,420]
     ],
-
     5: [
-      [0, 370, 350], [430, 320, 160],
-      [680, 280, 150], [920, 330, 160],
-      [1180, 270, 160], [1430, 320, 170],
-      [1700, 270, 170], [1970, 320, 490]
+      [0,370,350],[430,330,170],[690,285,170],
+      [950,340,180],[1220,290,170],[1480,330,180],
+      [1750,280,180],[2030,330,420]
     ],
-
     6: [
-      [0, 370, 350], [430, 320, 160],
-      [680, 275, 170], [940, 325, 160],
-      [1190, 270, 170], [1450, 320, 160],
-      [1710, 270, 170], [1980, 320, 480]
+      [0,370,350],[430,330,170],[690,285,170],
+      [950,340,180],[1220,290,170],[1480,330,180],
+      [1750,280,180],[2030,330,420]
     ]
   };
 
   platforms = layouts[level].map((p, i) => ({
     x: p[0],
     y: p[1],
+    originalY: p[1],
     w: p[2],
     h: 18,
-    originalY: p[1],
     phase: i * 45,
     moving: level === 3 && i > 0 && i < 7,
     disappearing: level === 3 && i % 2 === 0 && i > 1,
     visible: true
   }));
 
-  // Collectible hearts
-  for (let i = 0; i < 18; i++) {
-    const x = 250 + i * 125;
-
+  // Floating hearts
+  for (let i = 0; i < 17; i++) {
     collectibles.push({
-      x,
-      y: 205 + Math.sin(i) * 65,
+      x: 250 + i * 130,
+      y: 235 + Math.sin(i * 1.4) * 45,
       collected: false
     });
   }
 
-  // Hazards
-  for (let i = 0; i < 9; i++) {
+  // Ground spikes
+  for (let i = 0; i < 8; i++) {
     hazards.push({
-      x: 520 + i * 220,
+      x: 530 + i * 240,
       y: 345,
-      w: 32,
+      w: 30,
       h: 25,
-      type: level === 2 ? "signal" : "spike",
-      phase: i * 30,
+      type: "spike",
       active: true
     });
   }
 
-  // World 3 clock hazards
+  // Bad network signals
+  if (level === 2) {
+    hazards = [];
+    for (let i = 0; i < 9; i++) {
+      hazards.push({
+        x: 480 + i * 220,
+        y: 245,
+        w: 34,
+        h: 34,
+        type: "signal",
+        phase: i * 40,
+        active: true
+      });
+    }
+  }
+
+  // Moving clocks
   if (level === 3) {
     for (let i = 0; i < 5; i++) {
       hazards.push({
-        x: 600 + i * 350,
+        x: 650 + i * 350,
         y: 220,
         w: 35,
         h: 35,
@@ -329,11 +335,11 @@ function createLevel() {
     }
   }
 
-  // World 4 shadow enemies
+  // Shadow enemies
   if (level === 4) {
-    for (let i = 0; i < 4; i++) {
+    for (let i = 0; i < 5; i++) {
       hazards.push({
-        x: 750 + i * 400,
+        x: 750 + i * 330,
         y: 335,
         w: 34,
         h: 34,
@@ -344,13 +350,13 @@ function createLevel() {
     }
   }
 
-  // World 5 train hazards
+  // Trains
   if (level === 5) {
     for (let i = 0; i < 4; i++) {
       hazards.push({
-        x: 700 + i * 450,
+        x: 700 + i * 440,
         y: 300,
-        w: 70,
+        w: 75,
         h: 55,
         type: "train",
         phase: i * 60,
@@ -359,16 +365,15 @@ function createLevel() {
     }
   }
 
-  // World 6 final challenge
+  // Final world
   if (level === 6) {
-    for (let i = 0; i < 5; i++) {
+    for (let i = 0; i < 6; i++) {
       hazards.push({
-        x: 650 + i * 350,
-        y: 340,
+        x: 520 + i * 300,
+        y: 345,
         w: 30,
         h: 25,
         type: "spike",
-        phase: i * 20,
         active: true
       });
     }
@@ -378,102 +383,110 @@ function createLevel() {
 }
 
 /* ==========================================
-   PLAYER MOVEMENT AND PHYSICS
+   GAME PHYSICS
 ========================================== */
 
 function update() {
   if (!gameRunning || completed) return;
 
   frame++;
-  worldTime++;
-
-  const previousY = player.y;
 
   if (invulnerable > 0) invulnerable--;
 
+  const previousY = player.y;
+  const previousBottom = previousY + player.h;
+
+  // Horizontal movement
   player.vx = 0;
 
   if (keys.left) {
     player.vx = -SPEED;
     player.facing = -1;
-    player.walk += 0.15;
   }
 
   if (keys.right) {
     player.vx = SPEED;
     player.facing = 1;
-    player.walk += 0.15;
   }
 
   player.x += player.vx;
 
-  if (player.x < 0) player.x = 0;
-  if (player.x > WORLD_LENGTH - player.w) {
-    player.x = WORLD_LENGTH - player.w;
+  player.x = Math.max(0, Math.min(
+    WORLD_LENGTH - player.w,
+    player.x
+  ));
+
+  if (player.vx !== 0) {
+    player.walk += 0.18;
   }
 
+  // Jump only when standing on a platform
   if (keys.jump && player.grounded) {
     player.vy = JUMP;
     player.grounded = false;
   }
 
   player.vy += GRAVITY;
-  if (player.vy > 14) player.vy = 14;
+  player.vy = Math.min(player.vy, 14);
 
   player.y += player.vy;
   player.grounded = false;
 
-  // World 3 countdown starts in the final stretch
-  if (level === 3 && player.x > 1650 && !countdownActive) {
+  // World 3 countdown: reach the portal in time
+  if (level === 3 && player.x > 1550 && !countdownActive) {
     countdownActive = true;
-    showMessage("THE FINAL COUNTDOWN HAS BEGUN. Reach the portal!");
+    lastCountdownFrame = frame;
+    showMessage("30 SECONDS! REACH THE PORTAL!");
   }
 
-  if (level === 3 && countdownActive && !gateOpen) {
-    if (frame % 60 === 0 && countdown > 0) {
+  if (level === 3 && countdownActive && countdown > 0) {
+    if (frame - lastCountdownFrame >= 60) {
       countdown--;
+      lastCountdownFrame = frame;
     }
 
-    if (countdown <= 0) {
-      gateOpen = true;
-      showMessage("THE WAIT IS OVER. THE GATE IS OPEN!");
+    if (countdown === 0) {
+      showMessage("TIME'S UP! TRY THE FINAL SECTION AGAIN.");
+      player.x = 1500;
+      player.y = 200;
+      player.vy = 0;
+      player.vx = 0;
+      countdown = 30;
+      lastCountdownFrame = frame;
     }
   }
 
-  // Platform movement and collisions
+  // Moving and disappearing platforms
   platforms.forEach(p => {
-    if (level === 3 && p.moving) {
-      p.y = p.originalY + Math.sin(frame * 0.045 + p.phase) * 22;
+    if (p.moving) {
+      p.y = p.originalY + Math.sin(frame * 0.035 + p.phase) * 20;
     }
 
-    let visible = true;
+    p.visible = !p.disappearing ||
+      Math.floor((frame + p.phase) / 70) % 2 === 0;
 
-    if (level === 3 && p.disappearing) {
-      visible = Math.floor((frame + p.phase) / 55) % 2 === 0;
-    }
+    if (!p.visible) return;
 
-    p.visible = visible;
-
-    if (!visible) return;
-
-    const wasAbove = previousY + player.h <= p.y + 5;
-
-    if (
-      wasAbove &&
-      player.y + player.h >= p.y &&
+    const overlapsX =
       player.x + player.w > p.x &&
-      player.x < p.x + p.w &&
-      player.vy >= 0
-    ) {
+      player.x < p.x + p.w;
+
+    const landing =
+      player.vy >= 0 &&
+      previousBottom <= p.y + 8 &&
+      player.y + player.h >= p.y;
+
+    if (overlapsX && landing) {
       player.y = p.y - player.h;
       player.vy = 0;
       player.grounded = true;
     }
   });
 
-  // Falling off the map
-  if (player.y > H + 100) {
+  // Falling off the level
+  if (player.y > H + 80) {
     loseLife();
+    return;
   }
 
   // Collect hearts
@@ -483,7 +496,7 @@ function update() {
     const dx = player.x + player.w / 2 - c.x;
     const dy = player.y + player.h / 2 - c.y;
 
-    if (Math.sqrt(dx * dx + dy * dy) < 28) {
+    if (Math.hypot(dx, dy) < 28) {
       c.collected = true;
       coins++;
       createParticles(c.x, c.y, "#ffb4c3");
@@ -496,42 +509,45 @@ function update() {
     if (!h.active) return;
 
     if (h.type === "signal") {
-      h.y = 240 + Math.sin((frame + h.phase) * 0.06) * 75;
+      h.y = 245 + Math.sin((frame + h.phase) * 0.045) * 65;
     }
 
     if (h.type === "clock") {
-      h.y = 220 + Math.sin((frame + h.phase) * 0.05) * 55;
+      h.y = 220 + Math.sin((frame + h.phase) * 0.04) * 45;
     }
 
     if (h.type === "shadow") {
-      h.x += Math.sin((frame + h.phase) * 0.035) * 1.2;
+      h.x += Math.sin((frame + h.phase) * 0.025) * 1.2;
     }
 
     if (h.type === "train") {
-      h.x += Math.sin((frame + h.phase) * 0.035) * 2;
+      h.x += Math.sin((frame + h.phase) * 0.025) * 2;
     }
 
     const hit =
-      player.x + player.w > h.x &&
-      player.x < h.x + h.w &&
-      player.y + player.h > h.y &&
-      player.y < h.y + h.h;
+      player.x + player.w - 5 > h.x &&
+      player.x + 5 < h.x + h.w &&
+      player.y + player.h - 4 > h.y &&
+      player.y + 4 < h.y + h.h;
 
-    if (hit && invulnerable <= 0) {
-      // Jump on enemies to defeat them
-      if (
-        (h.type === "shadow" || h.type === "train") &&
-        player.vy > 0 &&
-        previousY + player.h <= h.y + 10
-      ) {
-        h.active = false;
-        player.vy = -9;
-        createParticles(h.x, h.y, "#e8c4ff");
-      } else {
-        loseLife();
-      }
+    if (!hit || invulnerable > 0) return;
+
+    // Jump on enemies to defeat them
+    if (
+      (h.type === "shadow" || h.type === "train") &&
+      player.vy > 0 &&
+      previousBottom <= h.y + 12
+    ) {
+      h.active = false;
+      player.y = h.y - player.h;
+      player.vy = -8;
+      createParticles(h.x, h.y, "#e8c4ff");
+    } else {
+      loseLife();
     }
   });
+
+  if (!gameRunning) return;
 
   // Portal
   const portalX = WORLD_LENGTH - 145;
@@ -544,11 +560,7 @@ function update() {
     player.y < portalY + 110;
 
   if (touchingPortal) {
-    if (level === 3 && !gateOpen) {
-      showMessage("THE GATE IS STILL LOCKED. WAIT FOR THE COUNTDOWN!");
-    } else {
-      completeLevel();
-    }
+    completeLevel();
   }
 
   // Camera follows player
@@ -561,29 +573,36 @@ function update() {
 }
 
 /* ==========================================
-   LIVES AND COMPLETION
+   LIVES AND CHECKPOINTS
 ========================================== */
 
 function loseLife() {
-  if (invulnerable > 0 || completed) return;
+  if (invulnerable > 0 || !gameRunning) return;
 
   lives--;
   updateHUD();
 
   if (lives <= 0) {
     gameRunning = false;
-    showMessage("GAME OVER — TRY AGAIN ❤️");
+    showMessage("GAME OVER ❤️ PRESS RESTART TO TRY AGAIN.");
     return;
   }
 
+  // Respawn on the nearest safe section
   player.x = Math.max(60, player.x - 180);
   player.y = 200;
   player.vx = 0;
   player.vy = 0;
+  player.grounded = false;
+
   invulnerable = 100;
 
   showMessage("YOU FELL, BUT YOU'RE NOT OUT. KEEP GOING!");
 }
+
+/* ==========================================
+   WORLD COMPLETION
+========================================== */
 
 function completeLevel() {
   if (completed) return;
@@ -610,6 +629,8 @@ function completeLevel() {
   } else {
     showFinalEnding();
   }
+
+  draw();
 }
 
 function showFinalEnding() {
@@ -622,7 +643,7 @@ function showFinalEnding() {
       "The distance was the challenge. Finding each other was the reward.";
   }
 
-  drawFinalEnding();
+  draw();
 }
 
 /* ==========================================
@@ -642,6 +663,8 @@ function updateHUD() {
 ========================================== */
 
 function draw() {
+  if (!level) return;
+
   const theme = worlds[level - 1];
 
   ctx.clearRect(0, 0, W, H);
@@ -657,7 +680,7 @@ function draw() {
 
     ctx.fillStyle = theme.ground;
     ctx.beginPath();
-    ctx.roundRect(p.x, p.y, p.w, p.h, 6);
+    ctx.roundRect(p.x, p.y, p.w, p.h, 5);
     ctx.fill();
 
     ctx.fillStyle = theme.accent;
@@ -666,13 +689,17 @@ function draw() {
 
   // Hazards
   hazards.forEach(h => {
-    if (h.active) drawHazard(h, theme);
+    if (h.active) drawHazard(h);
   });
 
   // Collectibles
   collectibles.forEach(c => {
     if (!c.collected) {
-      drawHeart(c.x, c.y + Math.sin(frame * 0.06 + c.x) * 4, 11);
+      drawHeart(
+        c.x,
+        c.y + Math.sin(frame * 0.06 + c.x) * 4,
+        11
+      );
     }
   });
 
@@ -692,8 +719,8 @@ function draw() {
     ctx.arc(p.x, p.y, p.size, 0, Math.PI * 2);
     ctx.fill();
   });
-  ctx.globalAlpha = 1;
 
+  ctx.globalAlpha = 1;
   ctx.restore();
 
   drawHUD(theme);
@@ -704,10 +731,8 @@ function draw() {
     ctx.textAlign = "right";
 
     ctx.fillText(
-      countdownActive
-        ? gateOpen ? "GATE OPEN ✓" : "⏳ " + countdown
-        : "⏳ READY",
-      W - 25,
+      countdownActive ? "TIME: " + countdown : "30 SECONDS",
+      W - 20,
       28
     );
   }
@@ -719,8 +744,9 @@ function draw() {
 
 function drawBackground(theme) {
   const gradient = ctx.createLinearGradient(0, 0, 0, H);
+
   gradient.addColorStop(0, theme.sky);
-  gradient.addColorStop(1, theme.color);
+  gradient.addColorStop(1, theme.ground);
 
   ctx.fillStyle = gradient;
   ctx.fillRect(0, 0, W, H);
@@ -732,30 +758,36 @@ function drawBackground(theme) {
 
     ctx.fillStyle = "rgba(255,255,255,0.65)";
     ctx.beginPath();
-    ctx.arc((x + W) % W, y, i % 3 === 0 ? 2 : 1, 0, Math.PI * 2);
+    ctx.arc(
+      (x + W) % W,
+      y,
+      i % 3 === 0 ? 2 : 1,
+      0,
+      Math.PI * 2
+    );
     ctx.fill();
   }
 
-  // Background clouds
+  // Decorative clouds
   for (let i = 0; i < 7; i++) {
     const x = (i * 190 - camera * 0.25) % (W + 100);
+    const cx = (x + W + 100) % (W + 100);
+    const cy = 115 + i % 3 * 30;
 
     ctx.fillStyle = "rgba(255,255,255,0.08)";
     ctx.beginPath();
-    ctx.arc((x + W + 100) % (W + 100), 115 + i % 3 * 30, 30, 0, Math.PI * 2);
-    ctx.arc((x + W + 125) % (W + 100), 105 + i % 3 * 30, 25, 0, Math.PI * 2);
-    ctx.arc((x + W + 150) % (W + 100), 115 + i % 3 * 30, 30, 0, Math.PI * 2);
+    ctx.arc(cx, cy, 30, 0, Math.PI * 2);
+    ctx.arc(cx + 25, cy - 10, 25, 0, Math.PI * 2);
+    ctx.arc(cx + 50, cy, 30, 0, Math.PI * 2);
     ctx.fill();
   }
 
-  // Special World 5 railway decoration
   if (level === 5) {
     ctx.fillStyle = "rgba(255,220,180,0.15)";
     ctx.fillRect(0, 385, W, 5);
     ctx.fillRect(0, 405, W, 5);
   }
 
-  // World 6 sunset
   if (level === 6) {
     ctx.fillStyle = "rgba(255,180,160,0.12)";
     ctx.beginPath();
@@ -764,11 +796,11 @@ function drawBackground(theme) {
   }
 }
 
-function drawHazard(h, theme) {
+function drawHazard(h) {
   if (h.type === "signal") {
     ctx.font = "27px Arial";
     ctx.fillStyle = "#a9efff";
-    ctx.fillText("📶", h.x, h.y);
+    ctx.fillText("📶", h.x, h.y + 25);
     return;
   }
 
@@ -780,7 +812,6 @@ function drawHazard(h, theme) {
 
     ctx.strokeStyle = "#49345f";
     ctx.lineWidth = 2;
-    ctx.stroke();
 
     ctx.beginPath();
     ctx.moveTo(h.x + 17, h.y + 17);
@@ -815,7 +846,6 @@ function drawHazard(h, theme) {
     return;
   }
 
-  // Spike
   ctx.fillStyle = "#f4a3b4";
   ctx.beginPath();
   ctx.moveTo(h.x, h.y + h.h);
@@ -847,12 +877,19 @@ function drawPortal(x, y, theme) {
 
   ctx.shadowColor = theme.accent;
   ctx.shadowBlur = 20;
-
   ctx.strokeStyle = theme.accent;
   ctx.lineWidth = 5;
 
   ctx.beginPath();
-  ctx.ellipse(x + 32, y + 52, 25 + pulse / 2, 50 + pulse, 0, 0, Math.PI * 2);
+  ctx.ellipse(
+    x + 32,
+    y + 52,
+    25 + pulse / 2,
+    50 + pulse,
+    0,
+    0,
+    Math.PI * 2
+  );
   ctx.stroke();
 
   ctx.fillStyle = "rgba(255,255,255,0.12)";
@@ -861,38 +898,25 @@ function drawPortal(x, y, theme) {
   ctx.fill();
 
   ctx.restore();
-
-  if (level === 3 && !gateOpen) {
-    ctx.fillStyle = "#fff";
-    ctx.font = "12px Arial";
-    ctx.textAlign = "center";
-    ctx.fillText("LOCKED", x + 32, y + 115);
-  }
 }
 
 /* ==========================================
-   ANSH CHARACTER — PIXEL-STYLE DRAWING
+   ANSH CHARACTER
 ========================================== */
 
 function drawAnsh() {
-  const x = player.x;
-  const y = player.y;
-
   const moving = Math.abs(player.vx) > 0;
   const bob = moving ? Math.sin(player.walk) * 2 : 0;
 
   ctx.save();
-  ctx.translate(x + player.w / 2, y + bob);
+  ctx.translate(player.x + player.w / 2, player.y + bob);
 
-  if (player.facing < 0) {
-    ctx.scale(-1, 1);
-  }
-
-  // Legs
-  ctx.fillStyle = "#25202b";
+  if (player.facing < 0) ctx.scale(-1, 1);
 
   const legMove = moving ? Math.sin(player.walk * 2) * 4 : 0;
 
+  // Legs
+  ctx.fillStyle = "#25202b";
   ctx.fillRect(-9, 29 + legMove, 7, 12);
   ctx.fillRect(2, 29 - legMove, 7, 12);
 
@@ -907,7 +931,6 @@ function drawAnsh() {
   ctx.roundRect(-12, 15, 24, 19, 6);
   ctx.fill();
 
-  // Shirt detail
   ctx.fillStyle = "#c85b72";
   ctx.fillRect(-3, 18, 6, 11);
 
@@ -984,11 +1007,11 @@ function updateParticles() {
 }
 
 /* ==========================================
-   HUD DRAWING
+   HUD
 ========================================== */
 
-function drawHUD(theme) {
-  ctx.fillStyle = "rgba(20,10,25,0.45)";
+function drawHUD() {
+  ctx.fillStyle = "rgba(20,10,25,0.55)";
   ctx.beginPath();
   ctx.roundRect(15, 15, 190, 38, 12);
   ctx.fill();
@@ -998,14 +1021,13 @@ function drawHUD(theme) {
   ctx.textAlign = "left";
   ctx.fillText("❤️ " + lives + "     ♥ " + coins, 28, 39);
 
-  ctx.fillStyle = "#fff";
   ctx.font = "bold 12px Arial";
   ctx.textAlign = "center";
   ctx.fillText(worlds[level - 1].name, W / 2, 28);
 }
 
 function drawFinalEnding() {
-  ctx.fillStyle = "rgba(30,10,25,0.78)";
+  ctx.fillStyle = "rgba(30,10,25,0.82)";
   ctx.fillRect(0, 0, W, H);
 
   ctx.textAlign = "center";
@@ -1019,17 +1041,8 @@ function drawFinalEnding() {
   ctx.fillText("LEVELS OF US: COMPLETE", W / 2, 215);
 
   ctx.font = "15px Arial";
-  ctx.fillText(
-    "The distance was the challenge.",
-    W / 2,
-    260
-  );
-
-  ctx.fillText(
-    "Finding each other was the reward. ❤️",
-    W / 2,
-    285
-  );
+  ctx.fillText("The distance was the challenge.", W / 2, 260);
+  ctx.fillText("Finding each other was the reward. ❤️", W / 2, 285);
 
   ctx.font = "13px Arial";
   ctx.fillStyle = "#ffcfda";
@@ -1041,13 +1054,8 @@ function drawFinalEnding() {
 ========================================== */
 
 function gameLoop() {
-  update();
-
-  if (level && gameRunning) {
-    draw();
-  }
-
-  if (level && completed && level === 6) {
+  if (gameRunning) {
+    update();
     draw();
   }
 
@@ -1059,45 +1067,35 @@ function gameLoop() {
 ========================================== */
 
 document.addEventListener("keydown", e => {
-  if (
-    ["ArrowLeft", "ArrowRight", "ArrowUp", " "].includes(e.key)
-  ) {
+  const key = e.key.toLowerCase();
+
+  if (["arrowleft", "arrowright", "arrowup", " "].includes(key)) {
     e.preventDefault();
   }
 
-  if (e.key === "ArrowLeft" || e.key.toLowerCase() === "a") {
-    keys.left = true;
-  }
+  if (key === "arrowleft" || key === "a") keys.left = true;
+  if (key === "arrowright" || key === "d") keys.right = true;
 
-  if (e.key === "ArrowRight" || e.key.toLowerCase() === "d") {
-    keys.right = true;
-  }
-
-  if (
-    e.key === "ArrowUp" ||
-    e.key === " " ||
-    e.key.toLowerCase() === "w"
-  ) {
+  if (key === "arrowup" || key === "w" || key === " ") {
     keys.jump = true;
   }
 });
 
 document.addEventListener("keyup", e => {
-  if (e.key === "ArrowLeft" || e.key.toLowerCase() === "a") {
-    keys.left = false;
-  }
+  const key = e.key.toLowerCase();
 
-  if (e.key === "ArrowRight" || e.key.toLowerCase() === "d") {
-    keys.right = false;
-  }
+  if (key === "arrowleft" || key === "a") keys.left = false;
+  if (key === "arrowright" || key === "d") keys.right = false;
 
-  if (
-    e.key === "ArrowUp" ||
-    e.key === " " ||
-    e.key.toLowerCase() === "w"
-  ) {
+  if (key === "arrowup" || key === "w" || key === " ") {
     keys.jump = false;
   }
+});
+
+window.addEventListener("blur", () => {
+  keys.left = false;
+  keys.right = false;
+  keys.jump = false;
 });
 
 /* ==========================================
@@ -1111,20 +1109,20 @@ function setupTouchButton(id, key) {
   button.addEventListener("pointerdown", e => {
     e.preventDefault();
     keys[key] = true;
+    if (button.setPointerCapture) {
+      button.setPointerCapture(e.pointerId);
+    }
   });
 
-  button.addEventListener("pointerup", e => {
-    e.preventDefault();
+  const release = e => {
+    if (e) e.preventDefault();
     keys[key] = false;
-  });
+  };
 
-  button.addEventListener("pointerleave", () => {
-    keys[key] = false;
-  });
-
-  button.addEventListener("pointercancel", () => {
-    keys[key] = false;
-  });
+  button.addEventListener("pointerup", release);
+  button.addEventListener("pointercancel", release);
+  button.addEventListener("lostpointercapture", release);
+  button.addEventListener("contextmenu", e => e.preventDefault());
 }
 
 setupTouchButton("leftBtn", "left");
@@ -1137,5 +1135,14 @@ setupTouchButton("jumpBtn", "jump");
 
 updateCampaign();
 updateHUD();
-
 showMessage("Choose a world to begin your journey.");
+
+animationId = requestAnimationFrame(gameLoop);
+
+// Keep functions accessible to the HTML onclick buttons
+window.startWorld = startWorld;
+window.startGame = startGame;
+window.restartLevel = restartLevel;
+window.exitGame = exitGame;
+
+}
