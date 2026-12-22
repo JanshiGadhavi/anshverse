@@ -1,0 +1,286 @@
+
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Open When | ANSHVERSE</title>
+  <link rel="stylesheet" href="css/style.css">
+
+  <style>
+    .letters-page {
+      min-height: 100vh;
+      padding: 55px 7% 80px;
+      background: #f7f1e8;
+      color: #252020;
+    }
+
+    .letters-heading {
+      text-align: center;
+      margin: 20px auto 45px;
+      max-width: 650px;
+    }
+
+    .letters-heading .eyebrow {
+      color: #a71930;
+      font-size: 11px;
+      letter-spacing: 4px;
+      font-weight: 800;
+    }
+
+    .letters-heading h1 {
+      font-family: Georgia, serif;
+      font-size: clamp(38px, 6vw, 65px);
+      color: #541525;
+      margin: 14px 0;
+    }
+
+    .letters-heading p {
+      color: #766b65;
+      line-height: 1.7;
+      font-size: 14px;
+    }
+
+    .letter-count {
+      display: inline-block;
+      margin-top: 15px;
+      padding: 9px 17px;
+      border: 1px solid #e5d8cb;
+      border-radius: 30px;
+      color: #8b2639;
+      font-size: 11px;
+      letter-spacing: 1px;
+    }
+
+    .envelope-grid {
+      max-width: 1050px;
+      margin: auto;
+      display: grid;
+      grid-template-columns: repeat(3, 1fr);
+      gap: 25px;
+    }
+
+    .envelope-card {
+      background: #fffdf9;
+      border: 1px solid #eadfd5;
+      border-radius: 15px;
+      padding: 25px 18px;
+      text-align: center;
+      cursor: pointer;
+      transition: .25s ease;
+      position: relative;
+      overflow: hidden;
+    }
+
+    .envelope-card:hover {
+      transform: translateY(-7px) rotate(-1deg);
+      box-shadow: 0 14px 35px #54152518;
+      border-color: #c98b91;
+    }
+
+    .envelope-icon {
+      font-size: 47px;
+      margin-bottom: 15px;
+      display: block;
+      transition: .3s;
+    }
+
+    .envelope-card:hover .envelope-icon {
+      transform: scale(1.12) rotate(5deg);
+    }
+
+    .envelope-card h3 {
+      font-family: Georgia, serif;
+      color: #541525;
+      font-size: 18px;
+      margin-bottom: 8px;
+    }
+
+    .envelope-card p {
+      color: #94857d;
+      font-size: 11px;
+      letter-spacing: 1px;
+      text-transform: uppercase;
+    }
+
+    .letter-note {
+      text-align: center;
+      margin: 55px auto 0;
+      color: #a18f85;
+      font-family: Georgia, serif;
+      font-style: italic;
+      font-size: 16px;
+    }
+
+    /* Letter popup */
+
+    .letter-overlay {
+      position: fixed;
+      inset: 0;
+      background: #211015d9;
+      display: none;
+      justify-content: center;
+      align-items: center;
+      padding: 18px;
+      z-index: 9999;
+      backdrop-filter: blur(6px);
+    }
+
+    .letter-overlay.show {
+      display: flex;
+      animation: fadeIn .25s ease;
+    }
+
+    .letter-paper {
+      background: #fffaf0;
+      width: 100%;
+      max-width: 560px;
+      max-height: 85vh;
+      overflow-y: auto;
+      padding: 40px;
+      border-radius: 5px;
+      position: relative;
+      box-shadow: 0 20px 80px #0005;
+      animation: paperIn .35s ease;
+    }
+
+    .letter-paper::before {
+      content: "";
+      position: absolute;
+      top: 0;
+      left: 0;
+      width: 100%;
+      height: 7px;
+      background: #a71930;
+    }
+
+    .letter-close {
+      position: absolute;
+      right: 18px;
+      top: 15px;
+      border: none;
+      background: transparent;
+      font-size: 25px;
+      color: #8a6b6b;
+      cursor: pointer;
+    }
+
+    .letter-stamp {
+      font-size: 30px;
+      margin-bottom: 20px;
+    }
+
+    .letter-paper h2 {
+      font-family: Georgia, serif;
+      font-size: 30px;
+      color: #541525;
+      margin-bottom: 22px;
+    }
+
+    .letter-content {
+      color: #51413d;
+      font-family: Georgia, serif;
+      font-size: 16px;
+      line-height: 1.9;
+      white-space: pre-line;
+    }
+
+    .letter-signature {
+      color: #a71930;
+      font-family: Georgia, serif;
+      font-style: italic;
+      margin-top: 28px;
+      font-size: 18px;
+    }
+
+    .letter-bottom {
+      text-align: center;
+      color: #b6a39a;
+      font-size: 10px;
+      letter-spacing: 3px;
+      margin-top: 35px;
+    }
+
+    @keyframes fadeIn {
+      from { opacity: 0; }
+      to { opacity: 1; }
+    }
+
+    @keyframes paperIn {
+      from { opacity: 0; transform: translateY(20px) scale(.96); }
+      to { opacity: 1; transform: translateY(0) scale(1); }
+    }
+
+    @media(max-width: 750px) {
+      .envelope-grid {
+        grid-template-columns: repeat(2, 1fr);
+        gap: 13px;
+      }
+
+      .envelope-card {
+        padding: 22px 10px;
+      }
+
+      .letter-paper {
+        padding: 35px 23px;
+      }
+    }
+
+    @media(max-width: 390px) {
+      .envelope-grid {
+        grid-template-columns: 1fr 1fr;
+      }
+
+      .envelope-icon {
+        font-size: 38px;
+      }
+
+      .envelope-card h3 {
+        font-size: 15px;
+      }
+    }
+  </style>
+</head>
+
+<body>
+  <div id="navbar"></div>
+
+  <main class="letters-page">
+    <header class="letters-heading">
+      <div class="eyebrow">A LITTLE SOMETHING FROM ME</div>
+      <h1>Open When...</h1>
+      <p>
+        For the days I'm not right there beside you.
+        Pick an envelope. I've left a little piece of me inside.
+      </p>
+      <div class="letter-count">10 LETTERS · MADE JUST FOR YOU</div>
+    </header>
+
+    <section class="envelope-grid" id="envelopeGrid"></section>
+
+    <p class="letter-note">
+      Distance can't stop me from showing up in your inbox. ♡
+    </p>
+  </main>
+
+  <div class="letter-overlay" id="letterOverlay" onclick="closeLetterOutside(event)">
+    <article class="letter-paper">
+      <button class="letter-close" onclick="closeLetter()" aria-label="Close">×</button>
+      <div class="letter-stamp">💌</div>
+      <h2 id="letterTitle"></h2>
+      <div class="letter-content" id="letterContent"></div>
+      <div class="letter-signature">Yours, always. ♡</div>
+      <div class="letter-bottom">ANSHVERSE · A LETTER FROM ME TO YOU</div>
+    </article>
+  </div>
+
+  <div id="footer"></div>
+
+  <script src="js/main.js"></script>
+  <script src="js/letters.js"></script>
+  <script>
+    loadNavigation("letters");
+    loadFooter();
+  </script>
+</body>
+</html>

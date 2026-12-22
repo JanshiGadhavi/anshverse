@@ -1,0 +1,320 @@
+
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Happy Birthday, Ansh!</title>
+<link rel="stylesheet" href="css/style.css">
+
+<style>
+.birthday-hero {
+  min-height: 75vh;
+  background: var(--burgundy);
+  color: var(--cream);
+  display: flex;
+  flex-direction: column;
+  justify-content: center;
+  align-items: center;
+  text-align: center;
+  padding: 60px 20px;
+  position: relative;
+  overflow: hidden;
+}
+
+.birthday-hero::before,
+.birthday-hero::after {
+  content: "✦";
+  position: absolute;
+  color: var(--soft-red);
+  font-size: 110px;
+  opacity: .3;
+}
+
+.birthday-hero::before {
+  top: 10%;
+  left: 8%;
+}
+
+.birthday-hero::after {
+  bottom: 5%;
+  right: 8%;
+}
+
+.birthday-hero h1 {
+  font-size: clamp(55px, 10vw, 105px);
+  line-height: 1;
+  margin: 25px 0;
+}
+
+.birthday-hero p {
+  color: var(--beige);
+  max-width: 480px;
+  line-height: 1.8;
+}
+
+.birthday-hero .eyebrow {
+  color: #F09BA6;
+}
+
+.birthday-date {
+  font-size: 12px;
+  letter-spacing: 5px;
+  margin-bottom: 25px;
+}
+
+.reveal {
+  display: none;
+  background: var(--cream);
+  color: var(--burgundy);
+  max-width: 650px;
+  padding: 35px;
+  margin: 30px auto 0;
+  border-radius: 12px;
+  animation: appear .8s ease;
+}
+
+.reveal.show {
+  display: block;
+}
+
+.reveal h2 {
+  font-size: 35px;
+  margin-bottom: 20px;
+}
+
+.reveal p {
+  line-height: 1.9;
+  color: #705d61;
+}
+
+@keyframes appear {
+  from {
+    opacity: 0;
+    transform: translateY(25px);
+  }
+  to {
+    opacity: 1;
+    transform: translateY(0);
+  }
+}
+
+.birthday-button {
+  margin-top: 30px;
+  background: var(--soft-red);
+  color: white;
+  border: 0;
+  padding: 16px 28px;
+  border-radius: 5px;
+  font-weight: 700;
+  letter-spacing: 2px;
+  transition: .3s;
+}
+
+.birthday-button:hover {
+  background: white;
+  color: var(--burgundy);
+}
+
+.birthday-note {
+  text-align: center;
+  padding: 65px 20px;
+}
+
+.birthday-note h2 {
+  font-size: 35px;
+  color: var(--burgundy);
+  margin-bottom: 15px;
+}
+
+.birthday-note p {
+  color: var(--muted);
+  line-height: 1.8;
+}
+
+.photo-placeholder {
+  background: var(--beige);
+  min-height: 220px;
+  border-radius: 10px;
+  display: flex;
+  justify-content: center;
+  align-items: center;
+  color: var(--burgundy);
+  text-align: center;
+  padding: 20px;
+  font-size: 13px;
+}
+
+</style>
+</head>
+
+<body>
+
+<div id="navbar"></div>
+
+<section class="birthday-hero">
+
+  <div class="eyebrow">THE WORLD'S ANSH DAY</div>
+
+  <div class="birthday-date">30 · 12 · 2006</div>
+
+  <h1>Happy<br>Birthday.</h1>
+
+  <p>
+    Another year of you existing.
+    And somehow, the universe got one thing
+    very right.
+  </p>
+
+  <button class="birthday-button" onclick="revealBirthday()">
+    OPEN YOUR SURPRISE →
+  </button>
+
+  <div class="reveal" id="birthdayReveal">
+
+    <div style="font-size:40px">♥</div>
+
+    <h2>To my favourite human.</h2>
+
+    <p>
+      Happy birthday, Ansh.
+
+      I hope this year brings you everything
+      you've been quietly wishing for.
+      More happiness, more achievements,
+      more adventures and a thousand reasons
+      to be proud of yourself.
+
+      <br><br>
+
+      I hope you never forget how special you are.
+      And I hope this little corner of the internet
+      reminds you that someone is always cheering
+      for you.
+
+      <br><br>
+
+      Here's to another chapter of you.
+      Make it a good one.
+    </p>
+
+    <p style="margin-top:20px;font-weight:700;color:#A71930">
+      — Your favourite person.
+    </p>
+
+  </div>
+
+</section>
+
+<section class="container birthday-note">
+
+  <div class="eyebrow">A LITTLE BIRTHDAY ARCHIVE</div>
+
+  <h2>This day deserves a little extra.</h2>
+
+  <p>
+    A few memories, a few surprises,
+    and a whole universe made just for you.
+  </p>
+
+  <div class="grid" style="margin-top:30px">
+
+    <div class="photo-placeholder">
+      YOUR FAVOURITE PHOTO HERE 📸
+    </div>
+
+    <div class="photo-placeholder">
+      A MEMORY WORTH KEEPING ♥
+    </div>
+
+    <div class="photo-placeholder">
+      YOUR NEXT CHAPTER ✨
+    </div>
+
+  </div>
+
+</section>
+
+<section class="container section">
+  <div class="card" style="background:var(--burgundy);color:white;text-align:center">
+
+    <div class="eyebrow" style="color:#F09BA6">
+      YOUR NEXT ADVENTURE
+    </div>
+
+    <h2 style="font-size:35px;margin:15px 0">
+      The fun starts here.
+    </h2>
+
+    <p style="color:var(--beige);margin-bottom:20px">
+      Your birthday universe has a lot more to explore.
+    </p>
+
+    <a href="games.html" class="btn">
+      ENTER THE ARCADE →
+    </a>
+
+  </div>
+</section>
+
+<div id="footer"></div>
+
+<script src="js/main.js"></script>
+
+<script>
+loadNavigation("birthday");
+loadFooter();
+
+function revealBirthday() {
+  const reveal = document.getElementById("birthdayReveal");
+
+  reveal.classList.add("show");
+
+  reveal.scrollIntoView({
+    behavior: "smooth",
+    block: "center"
+  });
+
+  confetti();
+}
+
+function confetti() {
+  for (let i = 0; i < 45; i++) {
+    const piece = document.createElement("div");
+
+    piece.innerHTML = ["♥", "✦", "✧", "♡"][
+      Math.floor(Math.random() * 4)
+    ];
+
+    piece.style.position = "fixed";
+    piece.style.left = Math.random() * 100 + "vw";
+    piece.style.top = "-20px";
+    piece.style.fontSize = (12 + Math.random() * 20) + "px";
+    piece.style.color = ["#A71930", "#D94A58", "#541525"][
+      Math.floor(Math.random() * 3)
+    ];
+    piece.style.zIndex = "9999";
+    piece.style.pointerEvents = "none";
+
+    document.body.appendChild(piece);
+
+    const duration = 2000 + Math.random() * 2000;
+
+    piece.animate([
+      { transform: "translateY(0) rotate(0deg)", opacity: 1 },
+      {
+        transform: `translateY(${window.innerHeight + 100}px) rotate(600deg)`,
+        opacity: 0
+      }
+    ], {
+      duration,
+      easing: "ease-in"
+    });
+
+    setTimeout(() => piece.remove(), duration);
+  }
+}
+</script>
+
+</body>
+</html>

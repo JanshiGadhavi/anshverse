@@ -1,0 +1,676 @@
+
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Love Bank | ANSHVERSE</title>
+
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link href="https://fonts.googleapis.com/css2?family=DM+Sans:wght@400;500;600;700;800&family=Playfair+Display:ital,wght@0,600;0,700;1,600&display=swap" rel="stylesheet">
+
+  <style>
+    * {
+      box-sizing: border-box;
+      margin: 0;
+      padding: 0;
+    }
+
+    body {
+      background: #f7f1e8;
+      color: #252020;
+      font-family: "DM Sans", sans-serif;
+    }
+
+    .atm-page {
+      max-width: 1150px;
+      margin: auto;
+      padding: 55px 24px 90px;
+    }
+
+    .atm-hero {
+      text-align: center;
+      margin-bottom: 42px;
+    }
+
+    .eyebrow {
+      color: #a71930;
+      font-size: 11px;
+      font-weight: 800;
+      letter-spacing: 3px;
+      margin-bottom: 14px;
+    }
+
+    .atm-hero h1 {
+      font-family: "Playfair Display", serif;
+      font-size: clamp(42px, 7vw, 76px);
+      color: #541525;
+      line-height: 1.05;
+    }
+
+    .atm-hero h1 span {
+      color: #a71930;
+      font-style: italic;
+    }
+
+    .atm-hero p {
+      color: #796c68;
+      margin-top: 15px;
+      font-size: 14px;
+    }
+
+    .bank-status {
+      display: flex;
+      justify-content: center;
+      gap: 14px;
+      flex-wrap: wrap;
+      margin: 30px 0;
+    }
+
+    .status-box {
+      background: white;
+      border: 1px solid #eadbd3;
+      border-radius: 15px;
+      padding: 15px 24px;
+      min-width: 155px;
+      text-align: center;
+    }
+
+    .status-box small {
+      display: block;
+      color: #927f79;
+      font-size: 10px;
+      font-weight: 800;
+      letter-spacing: 1.5px;
+      margin-bottom: 7px;
+    }
+
+    .status-box strong {
+      color: #541525;
+      font-size: 21px;
+    }
+
+    .section-heading {
+      display: flex;
+      align-items: end;
+      justify-content: space-between;
+      gap: 12px;
+      margin: 48px 0 20px;
+    }
+
+    .section-heading h2 {
+      font-family: "Playfair Display", serif;
+      font-size: 29px;
+      color: #541525;
+    }
+
+    .section-heading p {
+      color: #96847d;
+      font-size: 12px;
+    }
+
+    .cards-grid {
+      display: grid;
+      grid-template-columns: repeat(3, 1fr);
+      gap: 18px;
+    }
+
+    .bank-card {
+      position: relative;
+      min-height: 185px;
+      padding: 22px;
+      border-radius: 18px;
+      color: white;
+      overflow: hidden;
+      cursor: pointer;
+      border: 2px solid transparent;
+      transition: transform .25s, border .25s, box-shadow .25s;
+      text-align: left;
+      font-family: inherit;
+    }
+
+    .bank-card:hover {
+      transform: translateY(-6px);
+      box-shadow: 0 15px 30px #54152520;
+    }
+
+    .bank-card.selected {
+      border-color: #ffccd4;
+      box-shadow: 0 0 0 4px #a7193020;
+      transform: translateY(-4px);
+    }
+
+    .card-miss {
+      background: linear-gradient(135deg, #541525, #a71930);
+    }
+
+    .card-hug {
+      background: linear-gradient(135deg, #a64c63, #d9798b);
+    }
+
+    .card-date {
+      background: linear-gradient(135deg, #743d36, #b96d50);
+    }
+
+    .card-emergency {
+      background: linear-gradient(135deg, #27243c, #62547d);
+    }
+
+    .card-future {
+      background: linear-gradient(135deg, #384d49, #829b83);
+    }
+
+    .card-chaos {
+      background: linear-gradient(135deg, #292929, #6a5555);
+    }
+
+    .card-top {
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      font-size: 11px;
+      font-weight: 800;
+      letter-spacing: 1.5px;
+    }
+
+    .card-chip {
+      width: 31px;
+      height: 23px;
+      border: 1px solid #ffffff90;
+      border-radius: 5px;
+      background: #ffffff20;
+    }
+
+    .card-icon {
+      font-size: 31px;
+      margin: 19px 0 9px;
+    }
+
+    .bank-card h3 {
+      font-family: "Playfair Display", serif;
+      font-size: 23px;
+      margin-bottom: 5px;
+    }
+
+    .bank-card p {
+      font-size: 11px;
+      color: #ffffffc9;
+    }
+
+    .card-number {
+      position: absolute;
+      right: 20px;
+      bottom: 17px;
+      font-size: 10px;
+      letter-spacing: 2px;
+      opacity: .75;
+    }
+
+    .atm-machine {
+      max-width: 690px;
+      margin: 48px auto 0;
+      background: #541525;
+      padding: 28px;
+      border-radius: 25px;
+      color: white;
+      box-shadow: 0 20px 40px #54152525;
+    }
+
+    .machine-header {
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      border-bottom: 1px solid #ffffff30;
+      padding-bottom: 17px;
+      margin-bottom: 22px;
+    }
+
+    .machine-header strong {
+      letter-spacing: 2px;
+      font-size: 13px;
+    }
+
+    .machine-header span {
+      color: #f5b8c2;
+      font-size: 10px;
+      letter-spacing: 1px;
+    }
+
+    .screen {
+      min-height: 185px;
+      background: #f7f1e8;
+      color: #541525;
+      border-radius: 15px;
+      padding: 27px 20px;
+      text-align: center;
+      display: flex;
+      flex-direction: column;
+      justify-content: center;
+      align-items: center;
+      transition: .3s;
+    }
+
+    .screen-icon {
+      font-size: 35px;
+      margin-bottom: 12px;
+    }
+
+    .screen h3 {
+      font-family: "Playfair Display", serif;
+      font-size: 27px;
+      margin-bottom: 9px;
+    }
+
+    .screen p {
+      max-width: 440px;
+      color: #78625e;
+      font-size: 13px;
+      line-height: 1.8;
+    }
+
+    .screen .screen-tag {
+      margin-top: 15px;
+      font-size: 9px;
+      letter-spacing: 2px;
+      font-weight: 800;
+      color: #a71930;
+    }
+
+    .insert-slot {
+      width: 190px;
+      height: 8px;
+      background: #210a12;
+      border-radius: 10px;
+      margin: 24px auto 10px;
+      box-shadow: inset 0 2px 4px #000;
+    }
+
+    .insert-label {
+      text-align: center;
+      color: #e9b5bd;
+      font-size: 9px;
+      letter-spacing: 2px;
+    }
+
+    .machine-actions {
+      display: flex;
+      justify-content: center;
+      gap: 10px;
+      flex-wrap: wrap;
+      margin-top: 22px;
+    }
+
+    .atm-button {
+      border: none;
+      border-radius: 30px;
+      padding: 12px 22px;
+      background: #f7f1e8;
+      color: #541525;
+      font-family: inherit;
+      font-size: 12px;
+      font-weight: 800;
+      cursor: pointer;
+      transition: .2s;
+    }
+
+    .atm-button:hover {
+      transform: translateY(-2px);
+      background: #f4cbd2;
+    }
+
+    .atm-button.secondary {
+      background: transparent;
+      border: 1px solid #ffffff65;
+      color: white;
+    }
+
+    .atm-button.secondary:hover {
+      background: #ffffff15;
+    }
+
+    .custom-area {
+      margin-top: 55px;
+      background: white;
+      border: 1px solid #eadbd3;
+      border-radius: 20px;
+      padding: 28px;
+    }
+
+    .custom-area h2 {
+      font-family: "Playfair Display", serif;
+      color: #541525;
+      font-size: 27px;
+      margin-bottom: 8px;
+    }
+
+    .custom-area > p {
+      color: #897872;
+      font-size: 13px;
+      margin-bottom: 22px;
+    }
+
+    .custom-form {
+      display: grid;
+      gap: 13px;
+    }
+
+    .custom-form label {
+      color: #694e4a;
+      font-size: 11px;
+      font-weight: 800;
+      letter-spacing: 1px;
+    }
+
+    .custom-form input,
+    .custom-form textarea {
+      width: 100%;
+      padding: 13px 14px;
+      margin-top: 7px;
+      border: 1px solid #e7d8d0;
+      border-radius: 10px;
+      background: #fcf9f5;
+      font-family: inherit;
+      font-size: 13px;
+      color: #252020;
+      outline: none;
+    }
+
+    .custom-form input:focus,
+    .custom-form textarea:focus {
+      border-color: #a71930;
+    }
+
+    .custom-form textarea {
+      min-height: 90px;
+      resize: vertical;
+    }
+
+    .custom-submit {
+      justify-self: start;
+      border: none;
+      border-radius: 30px;
+      background: #a71930;
+      color: white;
+      padding: 13px 23px;
+      font-weight: 800;
+      font-size: 12px;
+      cursor: pointer;
+    }
+
+    .custom-submit:hover {
+      background: #541525;
+    }
+
+    .custom-card-list {
+      display: grid;
+      grid-template-columns: repeat(3, 1fr);
+      gap: 14px;
+      margin-top: 20px;
+    }
+
+    .custom-card-list:empty {
+      display: none;
+    }
+
+    .custom-card-item {
+      background: #f7f1e8;
+      border: 1px solid #eadbd3;
+      border-radius: 12px;
+      padding: 14px;
+    }
+
+    .custom-card-item strong {
+      display: block;
+      color: #541525;
+      font-size: 13px;
+      margin-bottom: 6px;
+    }
+
+    .custom-card-item p {
+      color: #897872;
+      font-size: 11px;
+      line-height: 1.5;
+      margin-bottom: 10px;
+    }
+
+    .custom-card-item button {
+      border: none;
+      background: none;
+      color: #a71930;
+      font-size: 11px;
+      font-weight: 800;
+      cursor: pointer;
+    }
+
+    .bank-note {
+      text-align: center;
+      color: #988780;
+      font-size: 11px;
+      line-height: 1.8;
+      margin-top: 35px;
+    }
+
+    .processing {
+      animation: processing .65s ease;
+    }
+
+    @keyframes processing {
+      0% { transform: scale(.96); opacity: .4; }
+      100% { transform: scale(1); opacity: 1; }
+    }
+
+    @media(max-width: 760px) {
+      .cards-grid {
+        grid-template-columns: repeat(2, 1fr);
+      }
+
+      .custom-card-list {
+        grid-template-columns: repeat(2, 1fr);
+      }
+    }
+
+    @media(max-width: 480px) {
+      .atm-page {
+        padding: 38px 15px 60px;
+      }
+
+      .cards-grid,
+      .custom-card-list {
+        grid-template-columns: 1fr;
+      }
+
+      .bank-card {
+        min-height: 165px;
+      }
+
+      .atm-machine {
+        padding: 17px;
+      }
+
+      .section-heading {
+        align-items: start;
+        flex-direction: column;
+      }
+    }
+  </style>
+</head>
+
+<body>
+
+  <div id="navbar"></div>
+
+  <main class="atm-page">
+
+    <header class="atm-hero">
+      <div class="eyebrow">ANSHVERSE FINANCIAL SERVICES</div>
+      <h1>The Love <span>Bank.</span></h1>
+      <p>Because some things are priceless. And some withdrawals are unlimited.</p>
+    </header>
+
+    <section class="bank-status">
+      <div class="status-box">
+        <small>ACCOUNT HOLDER</small>
+        <strong>US TWO</strong>
+      </div>
+
+      <div class="status-box">
+        <small>LOVE BALANCE</small>
+        <strong id="balance">∞</strong>
+      </div>
+
+      <div class="status-box">
+        <small>ACCOUNT STATUS</small>
+        <strong>ACTIVE ♥</strong>
+      </div>
+    </section>
+
+    <div class="section-heading">
+      <div>
+        <div class="eyebrow">YOUR WALLET</div>
+        <h2>Choose your card.</h2>
+      </div>
+      <p>One card. One little surprise.</p>
+    </div>
+
+    <section class="cards-grid" id="cardsGrid">
+
+      <button class="bank-card card-miss" onclick="insertCard('miss')">
+        <div class="card-top">
+          <span>LOVE BANK</span>
+          <div class="card-chip"></div>
+        </div>
+        <div class="card-icon">📩</div>
+        <h3>Miss You Card</h3>
+        <p>For the days when distance feels extra loud.</p>
+        <div class="card-number">ANSH · 001</div>
+      </button>
+
+      <button class="bank-card card-hug" onclick="insertCard('hug')">
+        <div class="card-top">
+          <span>LOVE BANK</span>
+          <div class="card-chip"></div>
+        </div>
+        <div class="card-icon">🫂</div>
+        <h3>Hug Withdrawal</h3>
+        <p>Unlimited hugs. No transaction fees.</p>
+        <div class="card-number">ANSH · 002</div>
+      </button>
+
+      <button class="bank-card card-date" onclick="insertCard('date')">
+        <div class="card-top">
+          <span>LOVE BANK</span>
+          <div class="card-chip"></div>
+        </div>
+        <div class="card-icon">🎟️</div>
+        <h3>Date Night Card</h3>
+        <p>Your next little adventure awaits.</p>
+        <div class="card-number">ANSH · 003</div>
+      </button>
+
+      <button class="bank-card card-emergency" onclick="insertCard('emergency')">
+        <div class="card-top">
+          <span>LOVE BANK</span>
+          <div class="card-chip"></div>
+        </div>
+        <div class="card-icon">🚨</div>
+        <h3>Emergency Card</h3>
+        <p>For overthinking, bad days and everything in between.</p>
+        <div class="card-number">ANSH · 004</div>
+      </button>
+
+      <button class="bank-card card-future" onclick="insertCard('future')">
+        <div class="card-top">
+          <span>LOVE BANK</span>
+          <div class="card-chip"></div>
+        </div>
+        <div class="card-icon">🏡</div>
+        <h3>Future Us Card</h3>
+        <p>A tiny peek into the life we're planning.</p>
+        <div class="card-number">ANSH · 005</div>
+      </button>
+
+      <button class="bank-card card-chaos" onclick="insertCard('chaos')">
+        <div class="card-top">
+          <span>LOVE BANK</span>
+          <div class="card-chip"></div>
+        </div>
+        <div class="card-icon">🎲</div>
+        <h3>Chaos Card</h3>
+        <p>Random missions. Questionable decisions.</p>
+        <div class="card-number">ANSH · 006</div>
+      </button>
+
+    </section>
+
+    <section class="atm-machine">
+
+      <div class="machine-header">
+        <strong>♥ ANSHVERSE ATM</strong>
+        <span>LOVE BANK · EST. 2026</span>
+      </div>
+
+      <div class="screen" id="atmScreen">
+        <div class="screen-icon">💳</div>
+        <h3>Welcome, favourite human.</h3>
+        <p>Select a card from your wallet and insert it into the machine. Your surprise is waiting.</p>
+        <div class="screen-tag">PLEASE INSERT YOUR CARD</div>
+      </div>
+
+      <div class="insert-slot"></div>
+      <div class="insert-label">INSERT CARD HERE</div>
+
+      <div class="machine-actions">
+        <button class="atm-button" onclick="withdrawAgain()">WITHDRAW AGAIN ↻</button>
+        <button class="atm-button secondary" onclick="ejectCard()">EJECT CARD</button>
+      </div>
+
+    </section>
+
+    <section class="custom-area">
+      <div class="eyebrow">PERSONAL BANKING</div>
+      <h2>Create your own card.</h2>
+      <p>Add a personal card with a message, memory, inside joke or surprise. It'll stay saved on this device.</p>
+
+      <form class="custom-form" id="customCardForm">
+
+        <label>
+          CARD NAME
+          <input type="text" id="customTitle" maxlength="28" placeholder="e.g. Panda Privilege Card" required>
+        </label>
+
+        <label>
+          CARD EMOJI
+          <input type="text" id="customEmoji" maxlength="5" placeholder="e.g. 🐼" value="💌">
+        </label>
+
+        <label>
+          WHAT SHOULD IT SAY?
+          <textarea id="customMessage" maxlength="350" placeholder="Write your little surprise here..." required></textarea>
+        </label>
+
+        <button type="submit" class="custom-submit">ISSUE MY CARD +</button>
+
+      </form>
+
+      <div class="custom-card-list" id="customCardList"></div>
+    </section>
+
+    <p class="bank-note">
+      THIS BANK ACCEPTS ONLY LOVE, HUGS AND QUESTIONABLE AMOUNTS OF YAPPING.<br>
+      ALL TRANSACTIONS ARE FINAL. EXCEPT THE ONES WHERE WE CHANGE OUR MINDS.
+    </p>
+
+  </main>
+
+  <div id="footer"></div>
+
+  <script src="js/main.js"></script>
+  <script src="js/atm.js"></script>
+
+  <script>
+    loadNavigation("atm");
+    loadFooter();
+  </script>
+
+</body>
+</html>
